@@ -1,0 +1,20 @@
+[package]
+name = "coreplc-server"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.84"
+description = "설정으로 프로토콜을 고르는 통합 PLC API 서버"
+
+[dependencies]
+coreplc = { path = "../coreplc" }
+coreplc-ethernetip = { path = "../coreplc-ethernetip" }
+coreplc-melsec = { path = "../coreplc-melsec" }
+coreplc-modbus = { path = "../coreplc-modbus" }
+coreplc-omron = { path = "../coreplc-omron" }
+coreplc-opcua = { path = "../coreplc-opcua" }
+coreplc-s7 = { path = "../coreplc-s7" }
+coreplc-xgt = { path = "../coreplc-xgt" }
+axum = "0.7"
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }

@@ -1,0 +1,57 @@
+api_version: 1
+info:
+  site:
+    name: "SITE-1"
+    description: "SITE-1"
+  line:
+    name: "LINE-1"
+    description: "LINE-1"
+  position:
+    name: "TEST"
+    description: "TEST"
+server:
+  port: 8000
+# API authentication. Uncomment the two lines below to allow only programs that know the token. Without it, no authentication is used
+# api:
+#   token: "a long value that is hard to guess"
+# Logs always go to the console. Set file to true to also write daily files (logs/coreplc-melsec.2026-12-22.log)
+logging:
+  # info: one line per request (a lot of output), warn: only failures and connection problems
+  level: info
+  file: false
+  # Log folder. Relative paths start from the folder that contains res
+  dir: "logs"
+  # Log files older than this many days are deleted automatically, whatever the value of file (1 or more)
+  keep_days: 30
+plc:
+  connection:
+    host: "192.168.1.5"
+    port: 1050
+    # Required for iQ-R / iQ-L (uses word batch subcommand 0x0002). If omitted, 0x0000 is used (Q/L, etc.)
+    plc_type: "Q"
+    # plc_type: "iQ-L" #"iQ-R"
+  time_sync:
+    # How to interpret the PLC clock. offset_hours takes priority, then country. If neither is set, 9 (KST) is used
+    # country: "KR"
+    # offset_hours: 9
+    year:
+      device: "D1000"
+      count: 1
+    month:
+      device: "D1001"
+      count: 1
+    day:
+      device: "D1002"
+      count: 1
+    hour:
+      device: "D1003"
+      count: 1
+    minute:
+      device: "D1004"
+      count: 1
+    second:
+      device: "D1005"
+      count: 1
+    millisecond:
+      device: "D1006"
+      count: 1

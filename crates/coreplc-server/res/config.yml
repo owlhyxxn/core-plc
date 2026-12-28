@@ -1,0 +1,131 @@
+api_version: 1
+info:
+  site:
+    name: "SITE-1"
+    description: "SITE-1"
+  line:
+    name: "LINE-1"
+    description: "LINE-1"
+  position:
+    name: "TEST"
+    description: "TEST"
+server:
+  port: 8000
+# API authentication. Uncomment the two lines below to allow only programs that know the token. Without it, no authentication is used
+# api:
+#   token: "a long value that is hard to guess"
+# Logs always go to the console. Set file to true to also write daily files (logs/coreplc-server.2026-12-22.log)
+# With multiple PLCs, each PLC has its own file (logs/coreplc-server.press1.2026-12-22.log)
+logging:
+  # info: one line per request (a lot of output), warn: only failures and connection problems
+  level: info
+  file: false
+  # Log folder. Relative paths start from the folder that contains res
+  dir: "logs"
+  # Log files older than this many days are deleted automatically, whatever the value of file (1 or more)
+  keep_days: 30
+plc:
+  connection:
+    # Protocol: melsec, omron, xgt, s7, eip, modbus, opcua
+    # To change it, keep only the matching settings from the examples below. If settings of another protocol are left in,
+    # xgt, s7 and eip fail at startup, and the others ignore them for compatibility with existing config files.
+    protocol: xgt
+
+    # --- xgt: LS ELECTRIC XGT ---
+    host: "192.168.1.2"
+    port: 2004
+    # Address notation for bit writes. false: %MX2764 (as in the LS manual), true: %MX172C
+    # Change to true if the wrong bit changes in a write test (some XGB models)
+    hex_bit_address: false
+
+    # --- melsec: Mitsubishi MELSEC (SLMP 3E, binary) ---
+    # host: "192.168.1.5"
+    # port: 1050
+    # Required for iQ-R / iQ-L. Can be omitted for others (Q, L, etc.)
+    # plc_type: "Q"
+
+    # --- omron: Omron FINS/TCP (CS/CJ/CP, FINS area of NJ/NX) ---
+    # host: "192.168.250.1"
+    # port: 9600
+    # Client FINS node number (1-254). With 0, the PLC assigns one automatically
+    # client_node: 0
+
+    # --- s7: Siemens S7-300/400/1200/1500 ---
+    # host: "192.168.0.1"
+    # port: 102
+    # S7-1200/1500: usually rack 0, slot 1 / S7-300: usually rack 0, slot 2
+    # rack: 0
+    # slot: 1
+    # PLC connection resource type: pg, op, basic
+    # connection_type: "pg"
+
+    # --- eip: EtherNet/IP (Allen-Bradley Logix, Omron NJ/NX) ---
+    # host: "192.168.1.10"
+    # port: 44818
+    # Allen-Bradley: CPU slot number (0 for CompactLogix). Omron NJ/NX and Micro800 do not use slot
+    # slot: 0
+
+    # --- modbus: Modbus TCP ---
+    # host: "192.168.1.100"
+    # port: 502
+    # slave_id: 1
+
+    # --- opcua: OPC-UA server ---
+    # endpoint_url: "opc.tcp://192.168.1.100:4840"
+    # Security policy: None, Basic256Sha256, Aes128-Sha256-RsaOaep, Aes256-Sha256-RsaPss
+    # security_policy: "None"
+    # Security mode: None, Sign, SignAndEncrypt (None if the policy is None)
+    # security_mode: "None"
+    # Login and certificate settings are the same as in coreplc-opcua/res/config.yml. The password can also be set with the environment variable OPCUA_PASSWORD
+  time_sync:
+    # Write device in the notation of the protocol.
+    # melsec, omron, xgt: D1000 / s7: DB1.DBW0 / eip: PcClock[0] (INT tag) / modbus: HR1000 / opcua: ns=2;s=Clock.Year
+    # How to interpret the PLC clock. offset_hours takes priority, then country. If neither is set, 9 (KST) is used
+    # country: "KR"
+    # offset_hours: 9
+    year:
+      device: "D1000"
+      count: 1
+    month:
+      device: "D1001"
+      count: 1
+    day:
+      device: "D1002"
+      count: 1
+    hour:
+      device: "D1003"
+      count: 1
+    minute:
+      device: "D1004"
+      count: 1
+    second:
+      device: "D1005"
+      count: 1
+    millisecond:
+      device: "D1006"
+      count: 1
+
+# Multiple PLCs. Remove the whole plc section above and list the PLCs by name as below. Having both plc and plcs is an error at startup.
+# - Names: letters, digits, -, _ (not case-sensitive). Used in API paths and log file names
+# - Address: http://server:8000/press1/api/v1/plc/read/word
+# - connection, timeout_ms and time_sync are the same as in plc. Set time_sync only on the one PLC used as the reference for the PC clock
+# - After editing, call POST /api/v1/reload to reconnect only the PLCs that changed
+# plcs:
+#   press1:
+#     connection:
+#       protocol: melsec
+#       host: "192.168.1.5"
+#       port: 1050
+#   # Give a separate name even if only the port differs on the same device
+#   press2:
+#     connection:
+#       protocol: melsec
+#       host: "192.168.1.5"
+#       port: 1051
+#   line2:
+#     timeout_ms: 3000
+#     connection:
+#       protocol: s7
+#       host: "192.168.0.1"
+#       rack: 0
+#       slot: 1

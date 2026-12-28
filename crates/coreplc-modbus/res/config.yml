@@ -1,0 +1,56 @@
+api_version: 1
+info:
+  site:
+    name: "SITE-1"
+    description: "SITE-1"
+  line:
+    name: "LINE-1"
+    description: "LINE-1"
+  position:
+    name: "TEST"
+    description: "TEST"
+server:
+  port: 8000
+# API authentication. Uncomment the two lines below to allow only programs that know the token. Without it, no authentication is used
+# api:
+#   token: "a long value that is hard to guess"
+# Logs always go to the console. Set file to true to also write daily files (logs/coreplc-modbus.2026-12-22.log)
+logging:
+  # info: one line per request (a lot of output), warn: only failures and connection problems
+  level: info
+  file: false
+  # Log folder. Relative paths start from the folder that contains res
+  dir: "logs"
+  # Log files older than this many days are deleted automatically, whatever the value of file (1 or more)
+  keep_days: 30
+modbus:
+  connection:
+    host: "127.0.0.1"
+    port: 502
+    timeout_ms: 5000
+    slave_id: 1
+  time_sync:
+    # How to interpret the PLC clock. offset_hours takes priority, then country. If neither is set, 9 (KST) is used
+    # country: "KR"   # KR=9, CN=8, JP=9, etc.
+    # offset_hours: 9 # set the UTC offset directly (UTC+9)
+    year:
+      address: 1000
+      count: 1
+    month:
+      address: 1001
+      count: 1
+    day:
+      address: 1002
+      count: 1
+    hour:
+      address: 1003
+      count: 1
+    minute:
+      address: 1004
+      count: 1
+    second:
+      address: 1005
+      count: 1
+    millisecond:
+      address: 1006
+      count: 1

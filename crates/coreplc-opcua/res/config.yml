@@ -1,0 +1,61 @@
+api_version: 1
+info:
+  site:
+    name: "SITE-1"
+    description: "SITE-1"
+  line:
+    name: "TEST"
+    description: "TEST"
+  position:
+    name: "TEST"
+    description: "TEST"
+server:
+  port: 8000
+# API authentication. Uncomment the two lines below to allow only programs that know the token. Without it, no authentication is used
+# api:
+#   token: "a long value that is hard to guess"
+# Logs always go to the console. Set file to true to also write daily files (logs/coreplc-opcua.2026-12-22.log)
+logging:
+  # info: one line per request (a lot of output), warn: only failures and connection problems
+  level: info
+  file: false
+  # Log folder. Relative paths start from the folder that contains res
+  dir: "logs"
+  # Log files older than this many days are deleted automatically, whatever the value of file (1 or more)
+  keep_days: 30
+opcua:
+  connection:
+    endpoint_url: "opc.tcp://192.168.1.100:4840"
+    timeout_ms: 5000
+    # Security policy: None, Basic256Sha256, Aes128-Sha256-RsaOaep, Aes256-Sha256-RsaPss
+    security_policy: "None"
+    # Security mode: None, Sign, SignAndEncrypt (None if the policy is None)
+    security_mode: "None"
+    # ID/password login. If certificate login is also omitted, the connection is anonymous. The password can also be set with the environment variable OPCUA_PASSWORD
+    # username: "user"
+    # password: "password"
+    # Certificate login. Cannot be combined with ID/password. The certificate is DER or PEM, the private key is PKCS#8 PEM
+    # user_certificate: "pki/user/cert.der"
+    # user_private_key: "pki/user/private.pem"
+    # Certificate folder. Relative paths start from the working directory
+    # pki_dir: "pki"
+    # If true, server certificates seen for the first time are trusted automatically. If false, they are saved in pki/rejected and must be moved to pki/trusted to connect
+    # trust_server_cert: false
+  # time_sync:
+  #   # How to interpret the PLC clock. offset_hours takes priority, then country. If neither is set, 9 (KST) is used
+  #   # country: "KR"
+  #   # offset_hours: 9
+  #   year:
+  #     node_id: "ns=2;s=Clock.Year"
+  #   month:
+  #     node_id: "ns=2;s=Clock.Month"
+  #   day:
+  #     node_id: "ns=2;s=Clock.Day"
+  #   hour:
+  #     node_id: "ns=2;s=Clock.Hour"
+  #   minute:
+  #     node_id: "ns=2;s=Clock.Minute"
+  #   second:
+  #     node_id: "ns=2;s=Clock.Second"
+  #   millisecond:
+  #     node_id: "ns=2;s=Clock.Millisecond"
