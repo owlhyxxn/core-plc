@@ -1,0 +1,8 @@
+# coreplc-call client: address of the coreplc API server to connect to
+api:
+  host: localhost
+  port: 8000
+  # Same value as api.token on the server. Omit it if the server does not use authentication (can also be set with the environment variable API_TOKEN)
+  # token: "token"
+  # Name of the PLC to call when the server connects to several (plcs). Can also be given at startup with --plc
+  # plc: press1

@@ -1,0 +1,59 @@
+api_version: 1
+info:
+  site:
+    name: "SITE-1"
+    description: "SITE-1"
+  line:
+    name: "LINE-1"
+    description: "LINE-1"
+  position:
+    name: "TEST"
+    description: "TEST"
+server:
+  port: 8000
+# API authentication. Uncomment the two lines below to allow only programs that know the token. Without it, no authentication is used
+# api:
+#   token: "a long value that is hard to guess"
+# Logs always go to the console. Set file to true to also write daily files (logs/coreplc-ethernetip.2026-12-22.log)
+logging:
+  # info: one line per request (a lot of output), warn: only failures and connection problems
+  level: info
+  file: false
+  # Log folder. Relative paths start from the folder that contains res
+  dir: "logs"
+  # Log files older than this many days are deleted automatically, whatever the value of file (1 or more)
+  keep_days: 30
+plc:
+  connection:
+    host: "192.168.1.10"
+    # EtherNet/IP port
+    port: 44818
+    # Allen-Bradley ControlLogix/CompactLogix: CPU slot number (0 for CompactLogix)
+    # Omron NJ/NX, Micro800: comment out the line below
+    slot: 0
+  time_sync:
+    # INT array tags. The PLC program must write the current time to them
+    # How to interpret the PLC clock. offset_hours takes priority, then country. If neither is set, 9 (KST) is used
+    # country: "KR"
+    # offset_hours: 9
+    year:
+      device: "PcClock[0]"
+      count: 1
+    month:
+      device: "PcClock[1]"
+      count: 1
+    day:
+      device: "PcClock[2]"
+      count: 1
+    hour:
+      device: "PcClock[3]"
+      count: 1
+    minute:
+      device: "PcClock[4]"
+      count: 1
+    second:
+      device: "PcClock[5]"
+      count: 1
+    millisecond:
+      device: "PcClock[6]"
+      count: 1

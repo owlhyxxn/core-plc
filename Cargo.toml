@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/coreplc-server"]
+
+[profile.dev.package.num-bigint-dig]
+opt-level = 3

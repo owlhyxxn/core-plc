@@ -1,0 +1,31 @@
+[package]
+name = "coreplc-opcua"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.84"
+
+[dependencies]
+coreplc = { path = "../coreplc" }
+
+axum = "0.7"
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+
+aes = "0.8"
+base64 = "0.22"
+cbc = "0.1"
+hmac = "0.12"
+rand = "0.8"
+rsa = { version = "0.9", features = ["sha2"] }
+sha1 = { version = "0.10", features = ["oid"] }
+sha2 = { version = "0.10", features = ["oid"] }
+x509-cert = { version = "0.2", features = ["builder", "hazmat"] }
+
+[dev-dependencies]
+async-opcua = { version = "0.16", features = ["server"] }
+async-trait = "0.1"
+tower = { version = "0.4", features = ["util"] }

@@ -1,0 +1,33 @@
+[package]
+name = "coreplc"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+rust-version = "1.84"
+description = "PLC API 서버 공통 부분 (큐, REST API, 재연결, 시간 동기화). 프로토콜은 PlcDriver로 연결"
+
+[features]
+testing = []
+
+[dependencies]
+async-trait = "0.1"
+axum = "0.7"
+chrono = { version = "0.4", features = ["serde"] }
+config = { version = "0.14", default-features = false, features = ["yaml"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+socket2 = { version = "0.6", features = ["all"] }
+thiserror = "1.0"
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.5", features = ["util"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json", "local-time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.52", features = ["Win32_Foundation", "Win32_System_SystemInformation"] }
