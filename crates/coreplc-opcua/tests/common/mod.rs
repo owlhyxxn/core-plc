@@ -71,7 +71,7 @@ impl TestServer {
 
         let nodes = handle.node_managers().get_of_type::<SimpleNodeManager>().unwrap();
         let ns = handle.get_namespace_index(NAMESPACE).unwrap();
-        assert_eq!(ns, 2, "문서와 예제에서 ns=2를 사용");
+        assert_eq!(ns, 2, "the docs and examples use ns=2");
 
         let array = |values: Vec<Variant>| {
             Variant::from(Array::new(VariantScalarTypeId::Int16, values).unwrap())
@@ -103,13 +103,16 @@ impl TestServer {
             add(&nodes, ns, &format!("Clock.{name}"), DataTypeId::UInt16, Variant::from(value), true);
         }
 
+        let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
+            .await
+            .unwrap_or_else(|e| panic!("cannot start the server on port {port}: {e}"));
         let task = tokio::spawn(async move {
-            if let Err(e) = server.run().await {
+            if let Err(e) = server.run_with(listener).await {
                 eprintln!("test server stopped: {e}");
             }
         });
-        while tokio::net::TcpStream::connect(("127.0.0.1", port)).await.is_err() {
-            assert!(!task.is_finished(), "포트 {port}에서 서버를 시작할 수 없습니다");
+        while handle.info().port.load(std::sync::atomic::Ordering::Relaxed) == 0 {
+            assert!(!task.is_finished(), "the server on port {port} stopped while starting");
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }
         Self { port, handle, task }

@@ -1,68 +1,100 @@
 # core-plc
 
-**한국어** | [English](README.en.md)
+**English** | [한국어](README.ko.md)
 
-여러 제조사의 PLC를 하나의 REST API로 읽고 쓰는 Rust 서버입니다.
-장비가 원래 쓰는 프로토콜로 직접 접속하므로 PLC마다 다른 통신 방식을 신경 쓰지 않아도 됩니다.
+A Rust server that reads and writes PLCs from different manufacturers through one REST API.
+It connects directly with the protocol each device already uses, so you do not have to deal with a different communication method for every PLC.
 
-- 7개 프로토콜을 같은 API로 사용
-- 프로그램 하나로 PLC 여러 대에 연결
-- 요청 대기열, 자동 재연결, API 토큰 인증, 시간 동기화
+- The same API for seven protocols: MELSEC (SLMP), Omron FINS, LS XGT, Siemens S7, EtherNet/IP, Modbus TCP and OPC-UA
+- One program connected to several PLCs
+- Request queue, automatic reconnection, API token authentication, time synchronization
 
-## 구성
+## Quick start
 
-모든 crate는 `crates/` 아래에 있고 workspace 하나로 묶여 있습니다.
+You can try it without a PLC, using the OPC-UA simulator included in this repository. You need Rust 1.85 or later. The commands use a Unix shell; on Windows, run them in Git Bash.
 
-| crate | 역할 | 문서 |
-|-------|------|------|
-| `coreplc` | 공통 라이브러리 (대기열, REST API, 재연결, 시간 동기화, 로그) | [API.md](crates/coreplc/docs/API.md) |
-| `coreplc-server` | 설정으로 프로토콜을 고르는 통합 서버 | [coreplc-server.md](crates/coreplc-server/docs/coreplc-server.md) |
-| `coreplc-call` | API를 호출하는 대화형 콘솔 | [coreplc-call.md](crates/coreplc-call/docs/coreplc-call.md) |
-| `coreplc-melsec` | Mitsubishi MELSEC (SLMP 3E) | [coreplc-melsec_API.md](crates/coreplc-melsec/docs/coreplc-melsec_API.md) |
-| `coreplc-omron` | Omron FINS/TCP | [coreplc-omron_API.md](crates/coreplc-omron/docs/coreplc-omron_API.md) |
-| `coreplc-xgt` | LS ELECTRIC XGT | [coreplc-xgt_API.md](crates/coreplc-xgt/docs/coreplc-xgt_API.md) |
-| `coreplc-s7` | Siemens S7 | [coreplc-s7_API.md](crates/coreplc-s7/docs/coreplc-s7_API.md) |
-| `coreplc-ethernetip` | EtherNet/IP (Allen-Bradley Logix, Omron NJ/NX) | [coreplc-ethernetip_API.md](crates/coreplc-ethernetip/docs/coreplc-ethernetip_API.md) |
-| `coreplc-modbus` | Modbus TCP | [coreplc-modbus_API.md](crates/coreplc-modbus/docs/coreplc-modbus_API.md) |
-| `coreplc-opcua` | OPC-UA | [coreplc-opcua_API.md](crates/coreplc-opcua/docs/coreplc-opcua_API.md) |
+**1. Start the simulator.** The first build takes a few minutes. It is ready when `opc.tcp://127.0.0.1:4840` appears.
 
-프로토콜별 crate는 단독 서버로도 실행할 수 있습니다.
+```bash
+git clone https://github.com/owlhyxxn/core-plc.git
+cd core-plc
+cargo run -p coreplc-opcua --example test_server
+```
 
-## 실행
+**2. Start the server** in a second terminal, in the same folder.
 
-`crates/coreplc-server/res/config.yml`에 프로토콜과 PLC 주소를 적고 실행합니다.
+```bash
+API_HOST=127.0.0.1 OPCUA_ENDPOINT_URL=opc.tcp://127.0.0.1:4840 cargo run -p coreplc-opcua
+```
+
+**3. Read and write values** in a third terminal.
+
+```bash
+curl -X POST http://localhost:8000/api/v1/plc/read/word \
+  -H "Content-Type: application/json" -d '{"device": "ns=2;s=Line1.Word", "count": 1}'
+# {"success":true,"data":[100],"timestamp":"..."}
+
+curl -X POST http://localhost:8000/api/v1/plc/write/word \
+  -H "Content-Type: application/json" -d '{"device": "ns=2;s=Line1.Word", "values": [250]}'
+# {"success":true,"timestamp":"..."}
+```
+
+Read again and the value is 250. With other PLCs, only the server settings and the `device` address change. Press Ctrl+C in each terminal to stop.
+
+## Connecting to a PLC
+
+Read [Before connecting to real equipment](#before-connecting-to-real-equipment) first. Then set the protocol and PLC address in `crates/coreplc-server/res/config.yml` and start the server.
 
 ```bash
 cd crates/coreplc-server
 cargo run --release
 ```
 
-통합 서버는 실행 파일이 있는 폴더, 현재 폴더 순서로 `res/config.yml`을 찾습니다. `coreplc-call`도 `crates/coreplc-call`에서 실행합니다.
+The integrated server looks for `res/config.yml` in the folder of the executable first, then in the current folder. Run `coreplc-call` from `crates/coreplc-call` as well.
 
 ```bash
 curl -X POST http://localhost:8000/api/v1/plc/read/word \
   -H "Content-Type: application/json" -d '{"device": "D100", "count": 3}'
 ```
 
-API, 여러 대 연결, 인증, 로그 설정은 [공통 API 문서](crates/coreplc/docs/API.md)에 있습니다.
+For the API, multiple PLCs, authentication and logging, see the [common API doc](crates/coreplc/docs/API.en.md).
 
-## 빌드와 테스트
+## Structure
 
-최상위 폴더에서 실행합니다.
+All crates are under `crates/` and belong to one workspace.
+
+| Crate | Role | Doc |
+|-------|------|------|
+| `coreplc` | Shared library (queue, REST API, reconnection, time synchronization, logging) | [API.en.md](crates/coreplc/docs/API.en.md) |
+| `coreplc-server` | Integrated server that selects the protocol from the config | [coreplc-server.en.md](crates/coreplc-server/docs/coreplc-server.en.md) |
+| `coreplc-call` | Interactive console for calling the API | [coreplc-call.en.md](crates/coreplc-call/docs/coreplc-call.en.md) |
+| `coreplc-melsec` | Mitsubishi MELSEC (SLMP 3E) | [coreplc-melsec_API.en.md](crates/coreplc-melsec/docs/coreplc-melsec_API.en.md) |
+| `coreplc-omron` | Omron FINS/TCP | [coreplc-omron_API.en.md](crates/coreplc-omron/docs/coreplc-omron_API.en.md) |
+| `coreplc-xgt` | LS ELECTRIC XGT | [coreplc-xgt_API.en.md](crates/coreplc-xgt/docs/coreplc-xgt_API.en.md) |
+| `coreplc-s7` | Siemens S7 | [coreplc-s7_API.en.md](crates/coreplc-s7/docs/coreplc-s7_API.en.md) |
+| `coreplc-ethernetip` | EtherNet/IP (Allen-Bradley Logix, Omron NJ/NX) | [coreplc-ethernetip_API.en.md](crates/coreplc-ethernetip/docs/coreplc-ethernetip_API.en.md) |
+| `coreplc-modbus` | Modbus TCP | [coreplc-modbus_API.en.md](crates/coreplc-modbus/docs/coreplc-modbus_API.en.md) |
+| `coreplc-opcua` | OPC-UA | [coreplc-opcua_API.en.md](crates/coreplc-opcua/docs/coreplc-opcua_API.en.md) |
+
+Each protocol crate can also run as a standalone server.
+
+## Building and testing
+
+Run these from the top-level folder.
 
 ```bash
-cargo build --release              # 통합 서버
-cargo build --release --workspace  # 전체
-cargo test --workspace             # 전체 테스트
-cargo test -p coreplc-s7           # crate 하나만 테스트
+cargo build --release              # integrated server
+cargo build --release --workspace  # everything
+cargo test --workspace             # all tests
+cargo test -p coreplc-s7           # tests of one crate
 ```
 
-## 실제 설비에 연결하기 전에
+## Before connecting to real equipment
 
-- **Omron FINS, XGT, S7, EtherNet/IP 드라이버는 실제 PLC로 검증하지 않았습니다.**
-- 주소 표기나 설정이 틀리면 오류 없이 다른 값을 읽거나 쓸 수 있습니다. 예를 들어 MELSEC의 B, W 번호는 10진수로 해석하므로 `W100`을 요청하면 PLC의 W64에 접근합니다.
-- API 인증은 기본으로 꺼져 있습니다. 토큰을 설정하고 설비망을 분리하세요.
+- **The Omron FINS, XGT, S7 and EtherNet/IP drivers have not been verified with a real PLC.**
+- With a wrong address notation or setting, other values may be read or written without any error. For example, B and W numbers on MELSEC are interpreted as decimal, so requesting `W100` accesses W64 on the PLC.
+- API authentication is off by default. Set a token and keep the equipment network separate.
 
-## 라이선스
+## License
 
 [MIT](LICENSE)
